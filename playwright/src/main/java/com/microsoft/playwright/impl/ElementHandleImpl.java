@@ -284,9 +284,17 @@ public class ElementHandleImpl extends JSHandleImpl implements ElementHandle {
     }
     JsonObject params = gson().toJsonTree(options).getAsJsonObject();
     params.remove("path");
-    JsonObject json = sendMessage("screenshot", params, frame.timeout(options.timeout)).getAsJsonObject();
+    params.remove("message");
 
-    byte[] buffer = Base64.getDecoder().decode(json.get("binary").getAsString());
+    String customMessage = options.message;
+    String title = customMessage != null ? "Screenshot: " + customMessage : null;
+    ScreenshotOptions finalOptions = options;
+
+    byte[] buffer = withTitle(title, () -> {
+      JsonObject json = sendMessage("screenshot", params, frame.timeout(finalOptions.timeout)).getAsJsonObject();
+      return Base64.getDecoder().decode(json.get("binary").getAsString());
+    });
+
     if (options.path != null) {
       Utils.writeToFile(buffer, options.path);
     }

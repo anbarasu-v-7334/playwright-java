@@ -641,6 +641,11 @@ public interface ElementHandle extends JSHandle {
      */
     public String maskColor;
     /**
+     * A custom message to be displayed in the trace viewer for this screenshot action. This message will appear as the action
+     * title in the trace viewer, making it easier to identify specific screenshots during debugging.
+     */
+    public String message;
+    /**
      * Hides default white background and allows capturing screenshots with transparency. Not applicable to {@code jpeg}
      * images. Defaults to {@code false}.
      */
@@ -720,6 +725,14 @@ public interface ElementHandle extends JSHandle {
      */
     public ScreenshotOptions setMaskColor(String maskColor) {
       this.maskColor = maskColor;
+      return this;
+    }
+    /**
+     * A custom message to be displayed in the trace viewer for this screenshot action. This message will appear as the action
+     * title in the trace viewer, making it easier to identify specific screenshots during debugging.
+     */
+    public ScreenshotOptions setMessage(String message) {
+      this.message = message;
       return this;
     }
     /**

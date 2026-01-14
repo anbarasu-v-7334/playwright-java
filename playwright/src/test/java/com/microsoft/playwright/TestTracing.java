@@ -379,4 +379,31 @@ public class TestTracing extends TestBase {
       });
     });
   }
+
+  @Test
+  void shouldShowCustomScreenshotMessageInTrace(@TempDir Path tempDir) throws Exception {
+    context.tracing().start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true));
+    
+    page.navigate(server.EMPTY_PAGE);
+    page.setContent("<div id='test'>Hello World</div>");
+    
+    // Take a screenshot with a custom message
+    page.screenshot(new Page.ScreenshotOptions().setMessage("Homepage loaded successfully"));
+    
+    // Take another screenshot with a different message using Locator
+    page.locator("#test").screenshot(new Locator.ScreenshotOptions().setMessage("Test element captured"));
+    
+    Path traceFile = tempDir.resolve("trace.zip");
+    context.tracing().stop(new Tracing.StopOptions().setPath(traceFile));
+
+    assertTrue(Files.exists(traceFile));
+    TraceViewerPage.showTraceViewer(this.browserType, traceFile, traceViewer -> {
+      assertThat(traceViewer.actionTitles()).containsText(new String[] {
+        "Navigate",
+        "Set content",
+        "Screenshot: Homepage loaded successfully",
+        "Screenshot: Test element captured"
+      });
+    });
+  }
 }
